@@ -1,6 +1,6 @@
 plugins {
     id("java-test-fixtures")
-    id("me.champeau.jmh") version "0.7.3"
+    id("me.champeau.jmh") version "0.7.4"
 }
 
 dependencies {
@@ -10,14 +10,14 @@ dependencies {
     api("net.java.dev.jna:jna:5.19.1")
 
     // TESTS
-    testFixturesApi("org.bouncycastle:bcpkix-jdk18on:1.86")
+    testFixturesApi("org.bouncycastle:bcpkix-jdk18on:1.87")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
-    testImplementation("org.awaitility:awaitility-kotlin:4.3.0")
-    testImplementation("ch.qos.logback:logback-classic:1.6.6")
-    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
+    testImplementation("ch.qos.logback:logback-classic:1.6.8")
+    testImplementation("io.mockk:mockk:1.14.12")
 }
 
 tasks.test {

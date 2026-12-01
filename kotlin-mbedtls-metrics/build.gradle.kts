@@ -1,15 +1,15 @@
 dependencies {
     api(project(":kotlin-mbedtls"))
 
-    implementation("io.micrometer:micrometer-core:1.17.2")
+    implementation("io.micrometer:micrometer-core:1.18.0")
 
     // TESTS
     testImplementation(testFixtures(project(":kotlin-mbedtls")))
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
-    testImplementation("org.awaitility:awaitility-kotlin:4.3.0")
-    testImplementation("ch.qos.logback:logback-classic:1.6.6")
+    testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
+    testImplementation("ch.qos.logback:logback-classic:1.6.8")
 }
 
 tasks.test {
