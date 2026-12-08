@@ -1,14 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-DEFAULT_MBEDTLS_VERSION=4.3.0
-DEFAULT_MBEDTLS_COMMIT=eafb4a72592addfd5ba1326caad2f3e9adef49ad
-MBEDTLS_VERSION=${MBEDTLS_VERSION:-$DEFAULT_MBEDTLS_VERSION}
-MBEDTLS_COMMIT=${MBEDTLS_COMMIT:-}
-
-if [ -z "${MBEDTLS_COMMIT}" ] && [ "${MBEDTLS_VERSION}" = "${DEFAULT_MBEDTLS_VERSION}" ]; then
-    MBEDTLS_COMMIT="${DEFAULT_MBEDTLS_COMMIT}"
-fi
+MBEDTLS_VERSION=4.3.0
+MBEDTLS_COMMIT=eafb4a72592addfd5ba1326caad2f3e9adef49ad
 BUILD_DIR=mbedtls-lib/build/mbedtls-${MBEDTLS_VERSION}
 DLEXT="${DLEXT:-so}"
 OSARCH="${OSARCH:-linux-x86-64}"
@@ -25,7 +19,7 @@ git clone --depth 1 --branch v${MBEDTLS_VERSION} --recurse-submodules --shallow-
 
 # Verify cloned commit against pinned hash
 CLONED_COMMIT=$(git -C "${BUILD_DIR}" rev-parse HEAD)
-if [ -n "${MBEDTLS_COMMIT}" ] && [ "${CLONED_COMMIT}" != "${MBEDTLS_COMMIT}" ]; then
+if [ "${CLONED_COMMIT}" != "${MBEDTLS_COMMIT}" ]; then
     echo "ERROR: Cloned commit ${CLONED_COMMIT} does not match expected pin ${MBEDTLS_COMMIT}" >&2
     exit 1
 fi
