@@ -41,6 +41,7 @@ object StoredSessionVersion {
     // On each mbedtls upgrade, verify the serialisation format against the previous version and add a step.
     internal val upgrades = listOf(
         Upgrade(from = 0x04010000, to = 0x04020000), // format identical
+        Upgrade(from = 0x04020000, to = 0x04030000), // format identical
     )
 
     @JvmStatic
