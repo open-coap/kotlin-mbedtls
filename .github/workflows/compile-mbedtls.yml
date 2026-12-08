@@ -11,6 +11,9 @@ on:
       mbedtlsVersion:
         type: string
         required: false
+      mbedtlsCommit:
+        type: string
+        required: false
 
 jobs:
   compile-linux:
@@ -22,6 +25,7 @@ jobs:
       - name: Compile
         env:
           MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
+          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
           CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
           LDFLAGS: "-Wl,-z,relro,-z,now"
         run: ./compileMbedtls.sh
@@ -47,6 +51,7 @@ jobs:
       - name: Compile
         env:
           MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
+          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
           OSARCH: linux-aarch64
           CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
           LDFLAGS: "-Wl,-z,relro,-z,now"
@@ -68,6 +73,7 @@ jobs:
       - name: Compile
         env:
           MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
+          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
           CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
         run: |
           # use virtual environment for Python packages
@@ -95,6 +101,7 @@ jobs:
       - name: Compile
         env:
           MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
+          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
         run: |
           WINDOWS=1 \
           DLEXT=dll \

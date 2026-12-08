@@ -37,6 +37,7 @@ class StoredSessionVersionTest {
     private val noSend: (ByteBuffer) -> Unit = { throw IllegalStateException() }
 
     private val v410 = StoredSessions.load("mbedtls-4.1.0.txt")
+    private val v420 = StoredSessions.load("mbedtls-4.2.0.txt")
 
     @AfterEach
     fun tearDown() {
@@ -46,26 +47,26 @@ class StoredSessionVersionTest {
 
     @Test
     fun `should read mbedtls version of stored session`() {
-        assertEquals(0x04010000, StoredSessionVersion.of(v410.srvSession))
-        assertEquals(0x04010000, StoredSessionVersion.of(v410.cliSession))
+        assertEquals(0x04020000, StoredSessionVersion.of(v420.srvSession))
+        assertEquals(0x04020000, StoredSessionVersion.of(v420.cliSession))
     }
 
     @Test
     fun `should read running mbedtls version of freshly saved session`() {
-        assertEquals(0x04020000, StoredSessionVersion.of(StoredSessionPair.srvSession))
-        assertEquals(0x04020000, StoredSessionVersion.current)
+        assertEquals(0x04030000, StoredSessionVersion.of(StoredSessionPair.srvSession))
+        assertEquals(0x04030000, StoredSessionVersion.current)
     }
 
     @Test
     fun `should upgrade session stored by previous mbedtls version`() {
         // given
-        val original = v410.srvSession.copyOf()
+        val original = v420.srvSession.copyOf()
 
         // when
-        val upgraded = StoredSessionVersion.upgrade(v410.srvSession)
+        val upgraded = StoredSessionVersion.upgrade(v420.srvSession)
 
         // then
-        assertArrayEquals(byteArrayOf(4, 2, 0), upgraded.copyOfRange(0, 3))
+        assertArrayEquals(byteArrayOf(4, 3, 0), upgraded.copyOfRange(0, 3))
         assertArrayEquals(original.copyOfRange(3, original.size), upgraded.copyOfRange(3, upgraded.size))
     }
 
@@ -137,9 +138,18 @@ class StoredSessionVersionTest {
     // stored-sessions fixture saved by the previous version.
     @Test
     fun `should load sessions stored by previous mbedtls version and exchange data`() {
+        assertLoadsAndExchangesData(v420)
+    }
+
+    @Test
+    fun `should load sessions stored by older mbedtls version and exchange data`() {
+        assertLoadsAndExchangesData(v410)
+    }
+
+    private fun assertLoadsAndExchangesData(stored: StoredSessions) {
         // when
-        val clientSession = clientConf.loadSession(byteArrayOf(), v410.cliSession, localAddress(2_5684))
-        val serverSession = serverConf.loadSession(byteArrayOf(), v410.srvSession, localAddress(1_5684))
+        val clientSession = clientConf.loadSession(byteArrayOf(), stored.cliSession, localAddress(2_5684))
+        val serverSession = serverConf.loadSession(byteArrayOf(), stored.srvSession, localAddress(1_5684))
 
         // then
         assertEquals("perse", serverSession.decrypt(clientSession.encrypt("perse".toByteBuffer()), noSend).decodeToString())
