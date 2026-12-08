@@ -9,12 +9,17 @@ jobs:
     outputs:
       currentMbedtlsVersion: ${{ steps.step1.outputs.currentMbedtlsVersion }}
       latestMbedtlsVersion: ${{ steps.step1.outputs.latestMbedtlsVersion }}
+      latestMbedtlsCommit: ${{ steps.step1.outputs.latestMbedtlsCommit }}
     steps:
       - uses: actions/checkout@v7
       - id: step1
         run: |
-          echo -n "latestMbedtlsVersion=" >>  "$GITHUB_OUTPUT"
-          curl -s https://api.github.com/repos/Mbed-TLS/mbedtls/releases/latest | jq -r '.tag_name' | grep -o '[0-9.]\+$' >>  "$GITHUB_OUTPUT"
+          LATEST_VERSION=$(curl -s https://api.github.com/repos/Mbed-TLS/mbedtls/releases/latest | jq -r '.tag_name' | grep -o '[0-9.]\+$')
+          # commit of the release tag (the peeled ^{} ref, listed last, when the tag is annotated)
+          LATEST_COMMIT=$(git ls-remote https://github.com/Mbed-TLS/mbedtls.git "refs/tags/v${LATEST_VERSION}" "refs/tags/v${LATEST_VERSION}^{}" | tail -n1 | cut -f1)
+          test -n "${LATEST_COMMIT}"
+          echo "latestMbedtlsVersion=${LATEST_VERSION}" >>  "$GITHUB_OUTPUT"
+          echo "latestMbedtlsCommit=${LATEST_COMMIT}" >>  "$GITHUB_OUTPUT"
 
           echo -n "currentMbedtlsVersion=" >>  "$GITHUB_OUTPUT"
           grep -o '^DEFAULT_MBEDTLS_VERSION=.*' compileMbedtls.sh | cut -d= -f2 >>  "$GITHUB_OUTPUT"
@@ -25,6 +30,7 @@ jobs:
     uses: ./.github/workflows/compile-mbedtls.yml
     with:
       mbedtlsVersion: ${{ needs.get-mbedtls-version.outputs.latestMbedtlsVersion }}
+      mbedtlsCommit: ${{ needs.get-mbedtls-version.outputs.latestMbedtlsCommit }}
 
   create-pr:
     name: Create a PR with new mbedtls binaries
@@ -61,8 +67,10 @@ jobs:
       - name: Bump default compile version
         env:
           NEW_MBEDTLS_VERSION: ${{ needs.get-mbedtls-version.outputs.latestMbedtlsVersion }}
+          NEW_MBEDTLS_COMMIT: ${{ needs.get-mbedtls-version.outputs.latestMbedtlsCommit }}
         run: |
           sed -i 's/^\(DEFAULT_MBEDTLS_VERSION=\).\+$/\1'${NEW_MBEDTLS_VERSION}'/' compileMbedtls.sh
+          sed -i 's/^\(DEFAULT_MBEDTLS_COMMIT=\).\+$/\1'${NEW_MBEDTLS_COMMIT}'/' compileMbedtls.sh
           sed -i 's/^\(mbedtlsLibVersion=\).\+$/\1'${NEW_MBEDTLS_VERSION}'.0/' gradle.properties
           BINARIES_SHA256=$(cd mbedtls-lib/bin && find * -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
           sed -i 's/^\(mbedtlsLibBinariesSha256=\).\+$/\1'${NEW_MBEDTLS_VERSION}'.0:'${BINARIES_SHA256}'/' gradle.properties
