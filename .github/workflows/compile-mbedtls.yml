@@ -6,14 +6,6 @@ on:
       - 'compileMbedtls.sh'
       - '.github/workflows/compile-mbedtls.yml'
       - '**/src/**/*.c'
-  workflow_call:
-    inputs:
-      mbedtlsVersion:
-        type: string
-        required: false
-      mbedtlsCommit:
-        type: string
-        required: false
 
 jobs:
   compile-linux:
@@ -24,8 +16,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
-          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
           CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
           LDFLAGS: "-Wl,-z,relro,-z,now"
         run: ./compileMbedtls.sh
@@ -50,8 +40,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
-          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
           OSARCH: linux-aarch64
           CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
           LDFLAGS: "-Wl,-z,relro,-z,now"
@@ -72,8 +60,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
-          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
           CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
         run: |
           # use virtual environment for Python packages
@@ -99,9 +85,6 @@ jobs:
       - name: Fix for externally managed libraries
         run: sudo rm /usr/lib/python3.11/EXTERNALLY-MANAGED
       - name: Compile
-        env:
-          MBEDTLS_VERSION: ${{ inputs.mbedtlsVersion }}
-          MBEDTLS_COMMIT: ${{ inputs.mbedtlsCommit }}
         run: |
           WINDOWS=1 \
           DLEXT=dll \
