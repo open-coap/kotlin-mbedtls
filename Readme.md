@@ -133,3 +133,22 @@ Publishing changed binaries under an existing version fails because Maven Centra
 
 - Updating mbedtls: bump the upstream version, e.g. `4.2.0.0` -> `4.3.0.0`.
 - Rebuilding the same mbedtls version: bump the packaging revision, e.g. `4.2.0.0` -> `4.2.0.1`.
+
+### Updating mbedtls
+
+Updating is manual: each release needs its stored-session format checked by hand. The update is done when
+`./gradlew check` is green with the new binaries.
+
+1. Save the sessions of the current mbedtls version as a fixture, while its binaries are still in place:
+   hex of `StoredSessionPair.cliSession` and `srvSession` in
+   `kotlin-mbedtls/src/test/resources/stored-sessions/mbedtls-<current-version>.txt`, formatted like the existing ones.
+2. In `compileMbedtls.sh`, set `MBEDTLS_VERSION` to the new release and `MBEDTLS_COMMIT` to the commit of its tag:
+   `git ls-remote https://github.com/Mbed-TLS/mbedtls.git "refs/tags/v<version>" "refs/tags/v<version>^{}" | tail -n1 | cut -f1`
+3. Regenerate `MbedtlsSizeOf.kt` with a local Linux (x86_64) build, see [Build mbedtls binaries](#build-mbedtls-binaries).
+4. Push the branch. `compile-mbedtls.yml` builds all platforms (the macOS job runs only in `open-coap/kotlin-mbedtls`);
+   replace the binaries with its artifacts: `rm -rf mbedtls-lib/bin && gh run download <run-id> --dir mbedtls-lib/bin`
+5. In `gradle.properties`, bump `mbedtlsLibVersion` (see [Versioning](#versioning-of-mbedtls-binaries)), then set
+   `mbedtlsLibBinariesSha256` to the value `./gradlew :mbedtls-lib:verifyBinariesHash` reports.
+6. Compare the `mbedtls_ssl_context_save` serialisation of the previous and the new version. When it is identical,
+   add an `Upgrade` step to `StoredSessionVersion.upgrades`; a changed format needs an upgrade that converts it.
+   In `StoredSessionVersionTest`, load the new fixture and move the version assertions to the new release.
