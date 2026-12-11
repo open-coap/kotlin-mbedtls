@@ -41,6 +41,17 @@ python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/include/mbedtls/mbedtls_
 python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/tf-psa-crypto/include/psa/crypto_config.h" set MBEDTLS_THREADING_C
 python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/tf-psa-crypto/include/psa/crypto_config.h" set MBEDTLS_THREADING_PTHREAD
 
+# Performance
+# 4 KB record buffers instead of 16 KB: smaller contexts and sessions, less to copy per record
+python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/include/mbedtls/mbedtls_config.h" set MBEDTLS_SSL_IN_CONTENT_LEN 4096
+python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/include/mbedtls/mbedtls_config.h" set MBEDTLS_SSL_OUT_CONTENT_LEN 4096
+# Everest X25519 for ECDHE
+python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/tf-psa-crypto/include/psa/crypto_config.h" set MBEDTLS_ECDH_VARIANT_EVEREST_ENABLED
+# Armv8 SHA-256 instructions when the CPU has them (no effect on x86-64)
+python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/tf-psa-crypto/include/psa/crypto_config.h" set MBEDTLS_SHA256_USE_ARMV8_A_CRYPTO_IF_PRESENT
+# PSA skips copying caller buffers: callers and PSA share one process
+python3 ${BUILD_DIR}/scripts/config.py -f "${BUILD_DIR}/tf-psa-crypto/include/psa/crypto_config.h" set MBEDTLS_PSA_ASSUME_EXCLUSIVE_BUFFERS
+
 echo "Configuring CMake..."
 cmake \
   -S "${BUILD_DIR}" \

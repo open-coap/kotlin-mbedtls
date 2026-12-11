@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2 -fno-semantic-interposition"
+          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2 -fno-semantic-interposition -maes -mpclmul"
           LDFLAGS: "-Wl,-z,relro,-z,now -Wl,-Bsymbolic-functions"
         run: ./compileMbedtls.sh
       - name: Archive artifacts
@@ -54,7 +54,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
+          # AES-NI and PCLMUL for the x86_64 slice only
+          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2 -Xarch_x86_64 -maes -Xarch_x86_64 -mpclmul"
         run: |
           # use virtual environment for Python packages
           VENV_DIR=$(mktemp -d)
