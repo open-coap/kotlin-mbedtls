@@ -80,6 +80,9 @@ jobs:
       - name: Fix for externally managed libraries
         run: sudo rm /usr/lib/python3.11/EXTERNALLY-MANAGED
       - name: Compile
+        env:
+          # AES-NI and PCLMUL intrinsics, the runtime CPU check stays
+          CFLAGS: "-maes -mpclmul"
         run: |
           WINDOWS=1 \
           DLEXT=dll \
