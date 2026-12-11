@@ -16,8 +16,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
-          LDFLAGS: "-Wl,-z,relro,-z,now"
+          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2 -fno-semantic-interposition -maes -mpclmul"
+          LDFLAGS: "-Wl,-z,relro,-z,now -Wl,-Bsymbolic-functions"
         run: ./compileMbedtls.sh
       - name: Archive artifacts
         uses: actions/upload-artifact@v7
@@ -35,8 +35,8 @@ jobs:
       - name: Compile
         env:
           OSARCH: linux-aarch64
-          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
-          LDFLAGS: "-Wl,-z,relro,-z,now"
+          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2 -fno-semantic-interposition"
+          LDFLAGS: "-Wl,-z,relro,-z,now -Wl,-Bsymbolic-functions"
         run: ./compileMbedtls.sh
       - name: Archive artifacts
         uses: actions/upload-artifact@v7
@@ -54,7 +54,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compile
         env:
-          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2"
+          # AES-NI and PCLMUL for the x86_64 slice only
+          CFLAGS: "-fstack-protector-strong -D_FORTIFY_SOURCE=2 -Xarch_x86_64 -maes -Xarch_x86_64 -mpclmul"
         run: |
           # use virtual environment for Python packages
           VENV_DIR=$(mktemp -d)
@@ -79,6 +80,9 @@ jobs:
       - name: Fix for externally managed libraries
         run: sudo rm /usr/lib/python3.11/EXTERNALLY-MANAGED
       - name: Compile
+        env:
+          # AES-NI and PCLMUL intrinsics, the runtime CPU check stays
+          CFLAGS: "-maes -mpclmul"
         run: |
           WINDOWS=1 \
           DLEXT=dll \
