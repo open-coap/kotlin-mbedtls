@@ -15,9 +15,9 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
-    testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
-    testImplementation("ch.qos.logback:logback-classic:1.6.8")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("org.awaitility:awaitility-kotlin:4.4.1")
+    testImplementation("ch.qos.logback:logback-classic:1.6.10")
+    testImplementation("io.mockk:mockk:1.14.13")
 }
 
 tasks.test {
